@@ -1,0 +1,61 @@
+blueprint:
+  name: "Tessera call: voice switching in every call"
+  description: >-
+    Turns on Tessera's voice switching in every call between screens, as the small key in the call does. While one side
+    speaks, the microphone of the side that listens goes down by 18 dB, until a quarter of a second after the last
+    word: a voice cannot come back out of the other loudspeaker and build up into a whistle. Nobody presses a key to
+    speak; the one who speaks first holds the line. Tessera starts calls between two screens with echo cancellers
+    without it. It goes through Tessera's own event esphome.screen_call (Tessera docs/CALLS.md, "Echo"), and both
+    screens show it on their key. One automation for all screens.
+  domain: automation
+  author: Teddzen
+  source_url: https://github.com/Teddzen/tessera-video-intercom/blob/main/blueprints/automation/tessera_call/auto_voice_switching.yaml
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    wait:
+      name: Wait after the answer
+      description: >-
+        The voice switching of a call exists once its sound flows, a moment after the answer; the automation says it
+        after this wait and once more three seconds later.
+      default: 2
+      selector:
+        number:
+          min: 1
+          max: 10
+          step: 1
+          unit_of_measurement: s
+
+mode: parallel
+max: 10
+
+variables:
+  wait: !input wait
+
+triggers:
+  - trigger: event
+    event_type: esp_screens_call_answered
+
+conditions:
+  - condition: template
+    value_template: "{{ trigger.event.data.get('from', '') != '' }}"
+
+actions:
+  - delay:
+      seconds: "{{ wait | int(2) }}"
+  - event: esphome.screen_call
+    event_data:
+      screen: "{{ trigger.event.data.from }}"
+      action: switch
+      video: "1"
+      to: ""
+      key: "{{ trigger.event.data.get('key', '') }}"
+  - delay:
+      seconds: 3
+  - event: esphome.screen_call
+    event_data:
+      screen: "{{ trigger.event.data.from }}"
+      action: switch
+      video: "1"
+      to: ""
+      key: "{{ trigger.event.data.get('key', '') }}"
