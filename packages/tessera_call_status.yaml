@@ -1,0 +1,112 @@
+# Tessera Video Intercom: one call status sensor per screen, plus the helper the volume blueprint needs.
+# https://github.com/Teddzen/tessera-video-intercom
+#
+# Copy this file to <config>/packages/tessera_call_status.yaml (README, "Install"). For every screen that takes calls,
+# copy the block between the two "--- screen" lines and change three things:
+#   1. `node:` is the screen's ESPHome name, as Tessera's call events name it (`from` and `to` of
+#      esp_screens_call_started, for example "kitchen-screen").
+#   2. `name:` and `unique_id:` of the sensor, anything unique ("Call Kitchen", "tessera_call_kitchen").
+#   3. The input_number at the bottom, one per screen, for the blueprint "Limit the volume during a call".
+#
+# The sensor is idle, calling (this screen called), ringing (this screen is called) or in_call. Tessera reports a
+# declined or cancelled ring to Home Assistant only in later versions; until then a ring falls back to idle after
+# 60 seconds (Tessera ends a ring after 45).
+
+template:
+  # --- screen: copy from here ...
+  - triggers: &tessera_call_triggers
+      - trigger: event
+        event_type: esp_screens_call_started
+      - trigger: event
+        event_type: esp_screens_call_answered
+      - trigger: event
+        event_type: esp_screens_call_missed
+      - trigger: event
+        event_type: esp_screens_call_declined
+      - trigger: event
+        event_type: esp_screens_call_ended
+      - trigger: time_pattern
+        seconds: "/15"
+      - trigger: homeassistant
+        event: start
+    variables:
+      node: kitchen-screen
+    sensor:
+      - name: "Call Kitchen"
+        unique_id: tessera_call_kitchen
+        icon: &tessera_call_icon >-
+          {{ {'ringing': 'mdi:phone-ring', 'calling': 'mdi:phone-outgoing', 'in_call': 'mdi:phone-in-talk'}
+             .get(this.state, 'mdi:phone-hangup') }}
+        state: &tessera_call_state >-
+          {%- set cur = this.state if this.state in ['idle', 'calling', 'ringing', 'in_call'] else 'idle' -%}
+          {%- set age = as_timestamp(now()) - (this.attributes.get('last_activity', 0) | float(0)) -%}
+          {%- if trigger.platform == 'event' -%}
+            {%- set d = trigger.event.data -%}
+            {%- set e = trigger.event.event_type -%}
+            {%- if node not in [d.get('from'), d.get('to')] -%}{{ cur }}
+            {%- elif e == 'esp_screens_call_started' -%}{{ 'calling' if d.get('from') == node else 'ringing' }}
+            {%- elif d.get('key') and this.attributes.get('call_key') and d.get('key') != this.attributes.get('call_key') -%}{{ cur }}
+            {%- elif e == 'esp_screens_call_answered' -%}in_call
+            {%- else -%}idle{%- endif -%}
+          {%- elif trigger.platform == 'time_pattern' -%}
+            {%- if cur in ['ringing', 'calling'] and age > 60 -%}idle
+            {%- elif cur == 'in_call' and age > 3 * 3600 -%}idle
+            {%- else -%}{{ cur }}{%- endif -%}
+          {%- else -%}idle{%- endif -%}
+        attributes: &tessera_call_attributes
+          node: "{{ node }}"
+          peer: >-
+            {%- set d = trigger.event.data if trigger.platform == 'event' else {} -%}
+            {%- if node in [d.get('from'), d.get('to')] -%}{{ d.get('to') if d.get('from') == node else d.get('from') }}
+            {%- else -%}{{ this.attributes.get('peer', '') }}{%- endif -%}
+          video: >-
+            {%- set d = trigger.event.data if trigger.platform == 'event' else {} -%}
+            {%- if node in [d.get('from'), d.get('to')] -%}{{ d.get('video', false) }}
+            {%- else -%}{{ this.attributes.get('video', false) }}{%- endif -%}
+          last_end: >-
+            {%- set d = trigger.event.data if trigger.platform == 'event' else {} -%}
+            {%- set e = trigger.event.event_type if trigger.platform == 'event' else '' -%}
+            {%- if e in ['esp_screens_call_missed', 'esp_screens_call_declined', 'esp_screens_call_ended']
+                  and node in [d.get('from'), d.get('to')] -%}
+              {{ e | replace('esp_screens_call_', '') }}{{ (' (' ~ d.get('why') ~ ')') if d.get('why') else '' }}
+            {%- else -%}{{ this.attributes.get('last_end', '') }}{%- endif -%}
+          last_activity: >-
+            {%- set d = trigger.event.data if trigger.platform == 'event' else {} -%}
+            {%- if node in [d.get('from'), d.get('to')] and trigger.event.event_type in ['esp_screens_call_started', 'esp_screens_call_answered'] -%}
+              {{ as_timestamp(now()) }}
+            {%- else -%}{{ this.attributes.get('last_activity', 0) }}{%- endif -%}
+          call_key: >-
+            {%- set d = trigger.event.data if trigger.platform == 'event' else {} -%}
+            {%- if node in [d.get('from'), d.get('to')] and trigger.event.event_type == 'esp_screens_call_started' -%}
+              {{ d.get('key', '') }}
+            {%- else -%}{{ this.attributes.get('call_key', '') }}{%- endif -%}
+  # ... to here. ---
+
+  # A second screen: the same block, with its own node, name and unique_id.
+  - triggers: *tessera_call_triggers
+    variables:
+      node: hall-screen
+    sensor:
+      - name: "Call Hall"
+        unique_id: tessera_call_hall
+        icon: *tessera_call_icon
+        state: *tessera_call_state
+        attributes: *tessera_call_attributes
+
+# For the blueprint "Limit the volume during a call": where it remembers a screen's volume before the call (0 means
+# nothing remembered). One per screen.
+input_number:
+  tessera_call_volume_before_kitchen:
+    name: "Volume before call (Kitchen)"
+    icon: mdi:history
+    min: 0
+    max: 1
+    step: 0.01
+    mode: box
+  tessera_call_volume_before_hall:
+    name: "Volume before call (Hall)"
+    icon: mdi:history
+    min: 0
+    max: 1
+    step: 0.01
+    mode: box
