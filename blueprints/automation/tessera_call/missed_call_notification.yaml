@@ -1,0 +1,53 @@
+blueprint:
+  name: "Tessera call: tell a phone about a missed call"
+  description: >-
+    Sends a notification to a phone with the Home Assistant app when a call to a Tessera screen was missed: nobody
+    answered within Tessera's 45 seconds (and, with a Tessera that reports it, a caller who hung up while it rang).
+    Leave the screen empty for every screen.
+  domain: automation
+  author: Teddzen
+  source_url: https://github.com/Teddzen/tessera-video-intercom/blob/main/blueprints/automation/tessera_call/missed_call_notification.yaml
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    phone:
+      name: Phone
+      description: A phone with the Home Assistant app.
+      selector:
+        device:
+          integration: mobile_app
+    screen:
+      name: Screen (optional)
+      description: The ESPHome name of the screen that was called (for example kitchen-screen). Empty for every screen.
+      default: ""
+      selector:
+        text:
+    title:
+      name: Title
+      default: "Missed call"
+      selector:
+        text:
+
+mode: queued
+max: 10
+
+variables:
+  screen: !input screen
+  title: !input title
+
+triggers:
+  - trigger: event
+    event_type: esp_screens_call_missed
+
+conditions:
+  - condition: template
+    value_template: "{{ screen == '' or trigger.event.data.get('to') == screen }}"
+
+actions:
+  - domain: mobile_app
+    type: notify
+    device_id: !input phone
+    title: "{{ title }}"
+    message: >-
+      {{ trigger.event.data.get('from', '?') }} called {{ trigger.event.data.get('to', '?') }}
+      ({{ 'video' if trigger.event.data.get('video') else 'sound' }}).
