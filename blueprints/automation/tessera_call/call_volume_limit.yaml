@@ -1,0 +1,101 @@
+blueprint:
+  name: "Tessera call: limit the volume during a call"
+  description: >-
+    Turns a Tessera screen down while it is in a call, and back to its own volume afterwards. On the Guition ESP32-P4
+    panels the microphone clips from about half volume, and then the echo canceller no longer keeps a call from
+    whistling. The caller is turned down as it dials, the one called only once it answers, so its ringtone stays loud.
+    It never turns a screen up, and it leaves a volume someone changed during the call as it is.
+    One automation per screen. Needs the call status sensor and a helper from packages/tessera_call_status.yaml.
+  domain: automation
+  author: Teddzen
+  source_url: https://github.com/Teddzen/tessera-video-intercom/blob/main/blueprints/automation/tessera_call/call_volume_limit.yaml
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    status_sensor:
+      name: Call status sensor
+      description: The screen's call status sensor (idle, calling, ringing, in_call) from packages/tessera_call_status.yaml.
+      selector:
+        entity:
+          domain: sensor
+    media_player:
+      name: The screen's media player
+      description: The media player of the same screen (media_player.<screen>_media_player).
+      selector:
+        entity:
+          domain: media_player
+    memory:
+      name: Helper that remembers the volume
+      description: An input_number from 0 to 1, step 0.01, for this screen alone (packages/tessera_call_status.yaml).
+      selector:
+        entity:
+          domain: input_number
+    volume:
+      name: Volume during a call
+      description: The screen's volume while it is in a call. 30 to 40 % keeps the Guition microphone from clipping.
+      default: 35
+      selector:
+        number:
+          min: 10
+          max: 60
+          step: 5
+          unit_of_measurement: "%"
+
+mode: queued
+max: 10
+
+variables:
+  player: !input media_player
+  memory: !input memory
+  volume: !input volume
+
+triggers:
+  - trigger: state
+    entity_id: !input status_sensor
+    to: [calling, in_call]
+    id: start
+  - trigger: state
+    entity_id: !input status_sensor
+    to: idle
+    id: end
+
+actions:
+  - variables:
+      level: "{{ state_attr(player, 'volume_level') | float(-1) }}"
+      target: "{{ (volume | float(35)) / 100 }}"
+      kept: "{{ states(memory) | float(0) }}"
+  - choose:
+      # The call starts: remember the volume and turn it down, unless it is quiet already.
+      - conditions:
+          - condition: template
+            value_template: "{{ trigger.id == 'start' and kept == 0 and level > target + 0.01 }}"
+        sequence:
+          - action: input_number.set_value
+            target:
+              entity_id: "{{ memory }}"
+            data:
+              value: "{{ level | round(2) }}"
+          - action: media_player.volume_set
+            target:
+              entity_id: "{{ player }}"
+            data:
+              volume_level: "{{ target }}"
+      # The call ended: back to the volume before it, unless someone changed it during the call.
+      - conditions:
+          - condition: template
+            value_template: "{{ trigger.id == 'end' and kept > 0 }}"
+        sequence:
+          - if:
+              - condition: template
+                value_template: "{{ level >= 0 and (level - target) | abs < 0.03 }}"
+            then:
+              - action: media_player.volume_set
+                target:
+                  entity_id: "{{ player }}"
+                data:
+                  volume_level: "{{ kept }}"
+          - action: input_number.set_value
+            target:
+              entity_id: "{{ memory }}"
+            data:
+              value: 0
