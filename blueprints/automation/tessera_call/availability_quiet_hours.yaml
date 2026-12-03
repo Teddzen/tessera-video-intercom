@@ -1,0 +1,81 @@
+blueprint:
+  name: "Tessera call: who can be called, and quiet hours"
+  description: >-
+    Keeps a Tessera screen's own switch "Do not disturb" in step with two things: whether the screen takes calls at all
+    (an input_boolean of yours, on = it can be called) and quiet hours, when it takes none. A caller then reads that the
+    screen does not want to be disturbed, and nothing rings. Tessera's doorbell is not a call and still rings.
+    One automation per screen. A "Do not disturb" switched by hand stays until the next change of the two.
+  domain: automation
+  author: Teddzen
+  source_url: https://github.com/Teddzen/tessera-video-intercom/blob/main/blueprints/automation/tessera_call/availability_quiet_hours.yaml
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    do_not_disturb:
+      name: The screen's "Do not disturb"
+      description: The switch Tessera gives every screen with a speaker (switch.<screen>_do_not_disturb).
+      selector:
+        entity:
+          domain: switch
+    available:
+      name: Can be called
+      description: An input_boolean of yours. On, the screen takes calls; off, it is never disturbed.
+      selector:
+        entity:
+          domain: input_boolean
+    use_quiet_hours:
+      name: Quiet hours
+      description: Off, the screen takes calls at any hour while "Can be called" is on.
+      default: true
+      selector:
+        boolean:
+    quiet_from:
+      name: Quiet from
+      default: "22:00:00"
+      selector:
+        time:
+    quiet_until:
+      name: Quiet until
+      default: "07:00:00"
+      selector:
+        time:
+
+mode: queued
+max: 5
+
+variables:
+  dnd: !input do_not_disturb
+  available: !input available
+  use_quiet_hours: !input use_quiet_hours
+  quiet_from: !input quiet_from
+  quiet_until: !input quiet_until
+
+triggers:
+  - trigger: homeassistant
+    event: start
+  - trigger: state
+    entity_id: !input available
+  - trigger: time
+    at: !input quiet_from
+  - trigger: time
+    at: !input quiet_until
+  # The screen came back (it restarted, or Wi-Fi returned): say it again.
+  - trigger: state
+    entity_id: !input do_not_disturb
+    from: [unavailable, unknown]
+
+actions:
+  - variables:
+      quiet: >-
+        {%- set s = today_at(quiet_from) -%}
+        {%- set e = today_at(quiet_until) -%}
+        {%- set n = now() -%}
+        {{ use_quiet_hours and s != e and (((n >= s) or (n < e)) if s > e else (s <= n < e)) }}
+      wanted: "{{ 'on' if (quiet or not is_state(available, 'on')) else 'off' }}"
+  - if:
+      - condition: template
+        value_template: "{{ states(dnd) not in ['unavailable', 'unknown', wanted] }}"
+    then:
+      - action: "switch.turn_{{ wanted }}"
+        target:
+          entity_id: "{{ dnd }}"
