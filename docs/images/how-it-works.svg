@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 520" width="960" height="520" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <title>How Tessera Video Intercom fits together</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5b6b7f"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="960" height="520" rx="16" fill="#ffffff"/>
+
+  <!-- Screens -->
+  <g>
+    <rect x="40" y="60" width="200" height="120" rx="14" fill="#eef3fb" stroke="#3b6fb6" stroke-width="2"/>
+    <text x="140" y="100" text-anchor="middle" font-size="18" font-weight="600" fill="#1d2b3a">Screen A</text>
+    <text x="140" y="126" text-anchor="middle" font-size="14" fill="#44546a">Tessera firmware</text>
+    <text x="140" y="148" text-anchor="middle" font-size="14" fill="#44546a">Call tile, camera, mic</text>
+  </g>
+  <g>
+    <rect x="720" y="60" width="200" height="120" rx="14" fill="#eef3fb" stroke="#3b6fb6" stroke-width="2"/>
+    <text x="820" y="100" text-anchor="middle" font-size="18" font-weight="600" fill="#1d2b3a">Screen B</text>
+    <text x="820" y="126" text-anchor="middle" font-size="14" fill="#44546a">Tessera firmware</text>
+    <text x="820" y="148" text-anchor="middle" font-size="14" fill="#44546a">Call tile, camera, mic</text>
+  </g>
+
+  <!-- Tessera app -->
+  <g>
+    <rect x="330" y="50" width="300" height="140" rx="14" fill="#f3f0fb" stroke="#6a4fb6" stroke-width="2"/>
+    <text x="480" y="88" text-anchor="middle" font-size="18" font-weight="600" fill="#1d2b3a">Tessera Screen Manager</text>
+    <text x="480" y="112" text-anchor="middle" font-size="14" fill="#44546a">(the Tessera app in Home Assistant)</text>
+    <text x="480" y="140" text-anchor="middle" font-size="14" fill="#44546a">rings, answers, carries picture + voice,</text>
+    <text x="480" y="160" text-anchor="middle" font-size="14" fill="#44546a">voice switching</text>
+  </g>
+  <line x1="240" y1="120" x2="326" y2="120" stroke="#5b6b7f" stroke-width="2.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <line x1="634" y1="120" x2="716" y2="120" stroke="#5b6b7f" stroke-width="2.5" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+  <text x="283" y="108" text-anchor="middle" font-size="12" fill="#5b6b7f">call</text>
+  <text x="675" y="108" text-anchor="middle" font-size="12" fill="#5b6b7f">call</text>
+
+  <!-- events down -->
+  <line x1="440" y1="194" x2="440" y2="276" stroke="#5b6b7f" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="424" y="226" text-anchor="end" font-size="13" fill="#44546a">events</text>
+  <text x="424" y="244" text-anchor="end" font-size="12" fill="#5b6b7f">esp_screens_call_started,</text>
+  <text x="424" y="260" text-anchor="end" font-size="12" fill="#5b6b7f">_answered, _missed, _ended</text>
+  <line x1="520" y1="276" x2="520" y2="194" stroke="#5b6b7f" stroke-width="2.5" marker-end="url(#arrow)"/>
+  <text x="536" y="226" font-size="13" fill="#44546a">voice switching on</text>
+  <text x="536" y="244" font-size="12" fill="#5b6b7f">esphome.screen_call</text>
+  <text x="536" y="260" font-size="12" fill="#5b6b7f">action: switch</text>
+
+  <!-- This repository -->
+  <g>
+    <rect x="160" y="280" width="640" height="200" rx="14" fill="#eefaf3" stroke="#2f9a5b" stroke-width="2"/>
+    <text x="480" y="312" text-anchor="middle" font-size="18" font-weight="600" fill="#1d2b3a">This repository, in Home Assistant</text>
+    <rect x="186" y="332" width="280" height="56" rx="10" fill="#ffffff" stroke="#2f9a5b"/>
+    <text x="326" y="356" text-anchor="middle" font-size="14" font-weight="600" fill="#1d2b3a">Call status sensor (package)</text>
+    <text x="326" y="376" text-anchor="middle" font-size="13" fill="#44546a">idle · calling · ringing · in_call</text>
+    <rect x="494" y="332" width="280" height="56" rx="10" fill="#ffffff" stroke="#2f9a5b"/>
+    <text x="634" y="356" text-anchor="middle" font-size="14" font-weight="600" fill="#1d2b3a">Voice switching in every call</text>
+    <text x="634" y="376" text-anchor="middle" font-size="13" fill="#44546a">blueprint, against whistling</text>
+    <rect x="186" y="400" width="186" height="60" rx="10" fill="#ffffff" stroke="#2f9a5b"/>
+    <text x="279" y="424" text-anchor="middle" font-size="14" font-weight="600" fill="#1d2b3a">Volume limit</text>
+    <text x="279" y="444" text-anchor="middle" font-size="12" fill="#44546a">media player down in a call</text>
+    <rect x="387" y="400" width="186" height="60" rx="10" fill="#ffffff" stroke="#2f9a5b"/>
+    <text x="480" y="424" text-anchor="middle" font-size="14" font-weight="600" fill="#1d2b3a">Quiet hours</text>
+    <text x="480" y="444" text-anchor="middle" font-size="12" fill="#44546a">"Do not disturb" switch</text>
+    <rect x="588" y="400" width="186" height="60" rx="10" fill="#ffffff" stroke="#2f9a5b"/>
+    <text x="681" y="424" text-anchor="middle" font-size="14" font-weight="600" fill="#1d2b3a">Missed call</text>
+    <text x="681" y="444" text-anchor="middle" font-size="12" fill="#44546a">note on your phone</text>
+  </g>
+  <text x="480" y="508" text-anchor="middle" font-size="12" fill="#7a8899">Nothing here runs on the screens: Tessera makes the calls, the blueprints only listen and set switches.</text>
+</svg>

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 640" width="960" height="640" font-family="-apple-system, Segoe UI, Helvetica, Arial, sans-serif">
+  <title>Sketch of the call view with the experimental firmware (10-inch screen lying down)</title>
+  <rect x="0" y="0" width="960" height="640" rx="16" fill="#ffffff"/>
+  <text x="480" y="34" text-anchor="middle" font-size="16" font-weight="600" fill="#1d2b3a">Video call with the experimental firmware (sketch, not a photo)</text>
+
+  <!-- the glass, 1280 x 800 at 0.6 -->
+  <rect x="96" y="56" width="768" height="480" rx="18" fill="#1b1f24" stroke="#000" stroke-width="3"/>
+
+  <!-- other's picture room: x 16..1173, y 16..636 -> scaled 0.6 -->
+  <rect x="106" y="66" width="694" height="372" rx="8" fill="#3a4a5c"/>
+  <text x="453" y="246" text-anchor="middle" font-size="20" fill="#dfe7ef">the other screen's picture</text>
+
+  <!-- picture of oneself: 227 x 128 at bottom left -->
+  <rect x="106" y="449" width="136" height="77" rx="7" fill="#5f7d5a" stroke="#9fd39a" stroke-width="2"/>
+  <text x="174" y="484" text-anchor="middle" font-size="13" fill="#f2fff0">you</text>
+  <text x="174" y="502" text-anchor="middle" font-size="11" fill="#d9f3d4">(own camera)</text>
+
+  <!-- key column on the right -->
+  <text x="831" y="84" text-anchor="middle" font-size="13" fill="#c9d3dc">0:42</text>
+  <circle cx="831" cy="112" r="14" fill="#2d3640"/><text x="831" y="117" text-anchor="middle" font-size="12" fill="#fff">VS</text>
+  <circle cx="831" cy="146" r="14" fill="#2d3640"/><text x="831" y="151" text-anchor="middle" font-size="12" fill="#fff">EC</text>
+
+  <g font-size="12" fill="#ffffff" text-anchor="middle">
+    <circle cx="831" cy="216" r="22" fill="#2d3640"/><text x="831" y="220">mic</text>
+    <circle cx="831" cy="268" r="22" fill="#2d3640"/><text x="831" y="272">spk</text>
+    <circle cx="831" cy="320" r="22" fill="#2b7bd6"/><text x="831" y="325" font-size="18">+</text>
+    <circle cx="831" cy="372" r="22" fill="#2b7bd6"/><text x="831" y="378" font-size="20">−</text>
+    <circle cx="831" cy="424" r="22" fill="#2d3640"/><text x="831" y="428">cam</text>
+    <circle cx="831" cy="476" r="22" fill="#d64545"/><text x="831" y="480">end</text>
+  </g>
+
+  <!-- callouts -->
+  <g font-size="14" fill="#1d2b3a">
+    <line x1="242" y1="520" x2="300" y2="586" stroke="#2f9a5b" stroke-width="2"/>
+    <text x="304" y="592">Picture of oneself: about 230 x 130, bottom left. The camera key hides it.</text>
+    <text x="871" y="325" font-size="13" fill="#2b7bd6">Louder</text>
+    <text x="871" y="377" font-size="13" fill="#2b7bd6">Quieter</text>
+    <text x="96" y="616" font-size="13" fill="#44546a">The timer shows the new volume for two seconds ("40 %"). VS = voice switching, EC = echo cancelling (Tessera's own small keys).</text>
+  </g>
+</svg>
